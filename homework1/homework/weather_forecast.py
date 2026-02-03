@@ -97,4 +97,6 @@ class WeatherForecast:
         Returns:
             tensor of a single value, the index of the closest data element
         """
-        raise NotImplementedError
+        differences = torch.sum(torch.abs(self.data - t), dim=1)
+        closest_day = torch.argmin(differences)  # position of max diff per row
+        return closest_day
