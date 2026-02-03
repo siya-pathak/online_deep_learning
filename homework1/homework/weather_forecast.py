@@ -33,7 +33,9 @@ class WeatherForecast:
         Returns:
             tensor of a single value, the difference in temperature
         """
-        raise NotImplementedError
+        avg_temps = torch.mean(self.data, dim = 1)
+        day_over_day = torch.diff(avg_temps)
+        return torch.min(day_over_day)
 
     def find_the_most_extreme_day(self) -> torch.Tensor:
         """
@@ -42,7 +44,11 @@ class WeatherForecast:
         Returns:
             tensor with size (num_days,)
         """
-        
+        avg_temps = torch.mean(self.data, dim=1, keepdim=True)  # (num_days,1)
+        diff = torch.abs(self.data - avg_temps)
+        indices = torch.argmax(diff, dim=1)  # position of max diff per row
+        most_extreme_values = self.data.gather(1, indices.unsqueeze(1)).squeeze(1)
+        return most_extreme_values
 
     def max_last_k_days(self, k: int) -> torch.Tensor:
         """
@@ -51,7 +57,8 @@ class WeatherForecast:
         Returns:
             tensor of size (k,)
         """
-        raise NotImplementedError
+        last_k_days_temp = self.data[-k:, :]
+        return torch.max(last_k_days_temp, dim = 1).values
 
     def predict_temperature(self, k: int) -> torch.Tensor:
         """
@@ -64,7 +71,8 @@ class WeatherForecast:
         Returns:
             tensor of a single value, the predicted temperature
         """
-        raise NotImplementedError
+        last_k_days_temp = self.data[-k:, :]
+        return torch.mean(last_k_days_temp)
 
     def what_day_is_this_from(self, t: torch.FloatTensor) -> torch.LongTensor:
         """
