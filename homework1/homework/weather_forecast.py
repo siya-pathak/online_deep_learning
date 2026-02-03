@@ -21,7 +21,9 @@ class WeatherForecast:
             min_per_day: tensor of size (num_days,)
             max_per_day: tensor of size (num_days,)
         """
-        raise NotImplementedError
+        min_per_day = torch.min(self.data, dim = 1).values
+        max_per_day = torch.max(self.data, dim = 1).values
+        return (min_per_day, max_per_day)
 
     def find_the_largest_drop(self) -> torch.Tensor:
         """
@@ -40,7 +42,7 @@ class WeatherForecast:
         Returns:
             tensor with size (num_days,)
         """
-        raise NotImplementedError
+        
 
     def max_last_k_days(self, k: int) -> torch.Tensor:
         """
