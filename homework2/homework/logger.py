@@ -20,30 +20,35 @@ def test_logging(logger: tb.SummaryWriter):
     """
     # strongly simplified training loop
     global_step = 0
-    for epoch in range(10):
+    for epoch in range(10): ##epoch loop
         metrics = {"train_acc": [], "val_acc": []}
 
         # example training loop
         torch.manual_seed(epoch)
-        for iteration in range(20):
+        for iteration in range(20): ##iteration loop
             dummy_train_loss = 0.9 ** (epoch + iteration / 20.0)
             dummy_train_accuracy = epoch / 10.0 + torch.randn(10)
 
             # TODO: log train_loss
+            logger.add_scalar('Loss/train', dummy_train_loss, global_step)
             # TODO: save additional metrics to be averaged
-
+            metrics["train_acc"].append(dummy_train_accuracy.mean().item())
             global_step += 1
-
+  
+        epoch_train_accuracy = sum(metrics["train_acc"])/len(metrics["train_acc"])
         # TODO: log average train_accuracy
+        logger.add_scalar('Accuracy/train', epoch_train_accuracy, global_step - 1)
 
         # example validation loop
         torch.manual_seed(epoch)
         for _ in range(10):
             dummy_validation_accuracy = epoch / 10.0 + torch.randn(10)
-
             # TODO: save additional metrics to be averaged
+            metrics["val_acc"].append(dummy_validation_accuracy.mean().item())
 
+        epoch_val_accuracy = sum(metrics["val_acc"])/len(metrics["val_acc"])
         # TODO: log average val_accuracy
+        logger.add_scalar('Accuracy/validation', epoch_val_accuracy, global_step - 1)
 
 
 if __name__ == "__main__":
