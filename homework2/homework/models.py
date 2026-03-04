@@ -25,7 +25,9 @@ class ClassificationLoss(nn.Module):
         Returns:
             tensor, scalar loss
         """
-        raise NotImplementedError("ClassificationLoss.forward() is not implemented")
+        loss = nn.CrossEntropyLoss()
+        output = loss(logits, target)
+        return output
 
 
 class LinearClassifier(nn.Module):
