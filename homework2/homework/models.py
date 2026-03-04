@@ -148,11 +148,28 @@ class MLPClassifierDeep(nn.Module):
 
 
 class MLPClassifierDeepResidual(nn.Module):
+    class Block(torch.nn.Module):
+      def __init__(self, in_channels, out_channels) -> None:
+          super().__init__()
+          self.model=torch.nn.Sequential(
+            torch.nn.Linear(in_channels, out_channels),
+            torch.nn.ReLU())
+          if in_channels != out_channels:
+              self.skip = torch.nn.Linear(in_channels, out_channels)
+          else:
+              self.skip = torch.nn.Identity()
+
+      def forward(self, x):
+        return self.skip(x) + self.model(x)
+    
+
     def __init__(
         self,
         h: int = 64,
         w: int = 64,
         num_classes: int = 6,
+        hidden_dim: int = 128,
+        num_layers: int = 4
     ):
         """
         Args:
@@ -165,8 +182,21 @@ class MLPClassifierDeepResidual(nn.Module):
             num_layers: int, number of hidden layers
         """
         super().__init__()
+        c = 3 * h * w
+        layers = []
+        layers.append(torch.nn.Flatten())
 
-        raise NotImplementedError("MLPClassifierDeepResidual.__init__() is not implemented")
+        layers.append(torch.nn.Linear(c, hidden_dim))
+        layers.append(torch.nn.ReLU())
+
+        for _ in range(num_layers - 1):
+            layers.append(self.Block(hidden_dim, hidden_dim))
+    
+        layers.append(torch.nn.Linear(hidden_dim, num_classes))
+        self.model = torch.nn.Sequential(
+            *layers
+        )
+
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
@@ -176,7 +206,7 @@ class MLPClassifierDeepResidual(nn.Module):
         Returns:
             tensor (b, num_classes) logits
         """
-        raise NotImplementedError("MLPClassifierDeepResidual.forward() is not implemented")
+        return self.model(x)
 
 
 model_factory = {
