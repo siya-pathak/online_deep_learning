@@ -30,14 +30,14 @@ def test_logging(logger: tb.SummaryWriter):
             dummy_train_accuracy = epoch / 10.0 + torch.randn(10)
 
             # TODO: log train_loss
-            logger.add_scalar('Loss/train', dummy_train_loss, global_step)
+            logger.add_scalar('train_loss', dummy_train_loss, global_step)
             # TODO: save additional metrics to be averaged
             metrics["train_acc"].append(dummy_train_accuracy.mean().item())
             global_step += 1
   
         epoch_train_accuracy = sum(metrics["train_acc"])/len(metrics["train_acc"])
         # TODO: log average train_accuracy
-        logger.add_scalar('Accuracy/train', epoch_train_accuracy, global_step - 1)
+        logger.add_scalar('train_accuracy', epoch_train_accuracy, global_step - 1)
 
         # example validation loop
         torch.manual_seed(epoch)
@@ -48,7 +48,7 @@ def test_logging(logger: tb.SummaryWriter):
 
         epoch_val_accuracy = sum(metrics["val_acc"])/len(metrics["val_acc"])
         # TODO: log average val_accuracy
-        logger.add_scalar('Accuracy/validation', epoch_val_accuracy, global_step - 1)
+        logger.add_scalar('val_accuracy', epoch_val_accuracy, global_step - 1)
 
 
 if __name__ == "__main__":

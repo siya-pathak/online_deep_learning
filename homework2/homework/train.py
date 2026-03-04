@@ -46,6 +46,7 @@ def train(
     # create loss function and optimizer
     loss_func = ClassificationLoss()
     # optimizer = ...
+    optimizer = torch.optim.Adam(model.parameters(), lr)
 
     global_step = 0
     metrics = {"train_acc": [], "val_acc": []}
@@ -62,7 +63,16 @@ def train(
             img, label = img.to(device), label.to(device)
 
             # TODO: implement training step
-            raise NotImplementedError("Training step not implemented")
+            output = model(img)
+            #train accuracy
+            pred = torch.argmax(output, dim=1)
+            acc = (pred == label).float().mean()
+            metrics["train_acc"].append(acc.item())
+
+            loss_val = loss_func(output, label)
+            optimizer.zero_grad()
+            loss_val.backward()
+            optimizer.step()
 
             global_step += 1
 
@@ -72,15 +82,19 @@ def train(
 
             for img, label in val_data:
                 img, label = img.to(device), label.to(device)
-
+                output = model(img)
                 # TODO: compute validation accuracy
-                raise NotImplementedError("Validation accuracy not implemented")
+                pred = torch.argmax(output, dim=1)
+                acc = (pred == label).float().mean()
+                metrics["val_acc"].append(acc.item())
 
         # log average train and val accuracy to tensorboard
         epoch_train_acc = torch.as_tensor(metrics["train_acc"]).mean()
         epoch_val_acc = torch.as_tensor(metrics["val_acc"]).mean()
 
-        raise NotImplementedError("Logging not implemented")
+        logger.add_scalar('Accuracy/train', epoch_train_acc, global_step - 1)
+        logger.add_scalar('Accuracy/val', epoch_val_acc, global_step - 1)
+
 
         # print on first, last, every 10th epoch
         if epoch == 0 or epoch == num_epoch - 1 or (epoch + 1) % 10 == 0:
@@ -108,7 +122,7 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=2024)
 
     # optional: additional model hyperparamters
-    # parser.add_argument("--num_layers", type=int, default=3)
+    parser.add_argument("--num_layers", type=int, default=3)
 
     # pass all arguments to train
     train(**vars(parser.parse_args()))
